@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isotope Identification Simulation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: rgba(255,255,255,0.9);
+            color: black;
+            border-radius: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        th {
+            background: #4CAF50;
+            color: white;
+        }
+        select {
+            width: 100%;
+            padding: 5px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        .symbol-box {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border: 2px solid #333;
+            margin: 0 auto;
+            background: white;
+        }
+        .element-symbol {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .atomic-number {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            font-size: 12px;
+        }
+        .mass-number {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 12px;
+        }
+        .charge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 12px;
+        }
+        .symbol-input {
+            width: 25px;
+            height: 20px;
+            text-align: center;
+            border: 1px solid #ccc;
+            font-size: 12px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .feedback {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .correct {
+            background: #4CAF50;
+            color: white;
+        }
+        .incorrect {
+            background: #f44336;
+            color: white;
+        }
+        .perfect {
+            background: #ff9800;
+            color: white;
+            font-size: 24px;
+        }
+        .counter {
+            text-align: center;
+            font-size: 20px;
+            margin: 20px 0;
+        }
+        .periodic-table {
+            margin-top: 40px;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .periodic-table h3 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .element-grid {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 2px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .element {
+            background: rgba(255,255,255,0.9);
+            color: black;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            padding: 5px;
+            text-align: center;
+            font-size: 10px;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .element.used {
+            background: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        .element-number {
+            font-size: 8px;
+            line-height: 1;
+        }
+        .element-symbol {
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .element-name {
+            font-size: 8px;
+            line-height: 1;
+        }
+        .element-mass {
+            font-size: 8px;
+            line-height: 1;
+        }
+        .empty {
+            background: transparent;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Isotope Identification Simulation</h1>
+        
+        <div class="counter">
+            <p>Correct Streak: <span id="streak-counter">0</span>/10</p>
+        </div>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Atomic Number</th>
+                <th>Mass Number</th>
+                <th>Number of Neutrons</th>
+                <th>Number of Electrons</th>
+                <th>Charge</th>
+                <th>Symbol</th>
+            </tr>
+            <tr>
+                <td>
+                    <select id="name">
+                        <option value="">Select...</option>
+                        <option value="hydrogen-2">Hydrogen-2 (Deuterium)</option>
+                        <option value="carbon-14">Carbon-14</option>
+                        <option value="oxygen-18">Oxygen-18</option>
+                        <option value="sodium-23">Sodium-23</option>
+                        <option value="chlorine-37">Chlorine-37</option>
+                        <option value="sodium-23-ion">Sodium-23 Ion (+1)</option>
+                        <option value="chlorine-37-ion">Chlorine-37 Ion (-1)</option>
+                        <option value="magnesium-24-ion">Magnesium-24 Ion (+2)</option>
+                        <option value="oxygen-16-ion">Oxygen-16 Ion (-2)</option>
+                        <option value="aluminum-27-ion">Aluminum-27 Ion (+3)</option>
+                        <option value="nitrogen-14-ion">Nitrogen-14 Ion (-3)</option>
+                    </select>
+                </td>
+                <td>
+                    <select id="atomic-number">
+                        <option value="">Select...</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                    </select>
+                </td>
+                <td>
+                    <select id="mass-number">
+                        <option value="">Select...</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="22">22</option>
+                        <option value="23">23</option>
+                        <option value="24">24</option>
+                        <option value="25">25</option>
+                        <option value="26">26</option>
+                        <option value="27">27</option>
+                        <option value="28">28</option>
+                        <option value="35">35</option>
+                        <option value="36">36</option>
+                        <option value="37">37</option>
+                        <option value="38">38</option>
+                    </select>
+                </td>
+                <td>
+                    <select id="neutrons">
+                        <option value="">Select...</option>
+                        <option value="0">0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="20">20</option>
+                        <option value="21">21</option>
+                    </select>
+                </td>
+                <td>
+                    <select id="electrons">
+                        <option value="">Select...</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                    </select>
+                </td>
+                <td>
+                    <select id="charge">
+                        <option value="">Select...</option>
+                        <option value="-4">-4</option>
+                        <option value="-3">-3</option>
+                        <option value="-2">-2</option>
+                        <option value="-1">-1</option>
+                        <option value="0">0</option>
+                        <option value="+1">+1</option>
+                        <option value="+2">+2</option>
+                        <option value="+3">+3</option>
+                        <option value="+4">+4</option>
+                    </select>
+                </td>
+                <td>
+                    <div class="symbol-box">
+                        <input type="text" class="symbol-input mass-number" id="symbol-mass" placeholder="A">
+                        <div class="element-symbol" id="element-text">?</div>
+                        <input type="text" class="symbol-input atomic-number" id="symbol-atomic" placeholder="Z">
+                        <input type="text" class="symbol-input charge" id="symbol-charge" placeholder="±">
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="controls">
+            <button onclick="checkAnswers()">Check Answers</button>
+            <button onclick="newProblem()">New Problem</button>
+        </div>
+
+        <div id="feedback"></div>
+
+        <div class="periodic-table">
+            <h3>Periodic Table Reference</h3>
+            <div class="element-grid" id="periodic-grid">
+                <!-- Elements will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const isotopes = {
+            'hydrogen-2': { atomic: 1, mass: 2, neutrons: 1, electrons: 1, charge: 0, symbol: 'H' },
+            'carbon-14': { atomic: 6, mass: 14, neutrons: 8, electrons: 6, charge: 0, symbol: 'C' },
+            'oxygen-18': { atomic: 8, mass: 18, neutrons: 10, electrons: 8, charge: 0, symbol: 'O' },
+            'sodium-23': { atomic: 11, mass: 23, neutrons: 12, electrons: 11, charge: 0, symbol: 'Na' },
+            'chlorine-37': { atomic: 17, mass: 37, neutrons: 20, electrons: 17, charge: 0, symbol: 'Cl' },
+            'sodium-23-ion': { atomic: 11, mass: 23, neutrons: 12, electrons: 10, charge: '+1', symbol: 'Na' },
+            'chlorine-37-ion': { atomic: 17, mass: 37, neutrons: 20, electrons: 18, charge: '-1', symbol: 'Cl' },
+            'magnesium-24-ion': { atomic: 12, mass: 24, neutrons: 12, electrons: 10, charge: '+2', symbol: 'Mg' },
+            'oxygen-16-ion': { atomic: 8, mass: 16, neutrons: 8, electrons: 10, charge: '-2', symbol: 'O' },
+            'aluminum-27-ion': { atomic: 13, mass: 27, neutrons: 14, electrons: 10, charge: '+3', symbol: 'Al' },
+            'nitrogen-14-ion': { atomic: 7, mass: 14, neutrons: 7, electrons: 10, charge: '-3', symbol: 'N' }
+        };
+
+        let currentIsotope = '';
+        let streakCounter = 0;
+        let attempts = 0;
+
+        // Periodic table data (first 20 elements)
+        const elements = [
+            {number: 1, symbol: 'H', name: 'Hydrogen', mass: 1, row: 1, col: 1},
+            {number: 2, symbol: 'He', name: 'Helium', mass: 4, row: 1, col: 18},
+            {number: 3, symbol: 'Li', name: 'Lithium', mass: 7, row: 2, col: 1},
+            {number: 4, symbol: 'Be', name: 'Beryllium', mass: 9, row: 2, col: 2},
+            {number: 5, symbol: 'B', name: 'Boron', mass: 11, row: 2, col: 13},
+            {number: 6, symbol: 'C', name: 'Carbon', mass: 12, row: 2, col: 14},
+            {number: 7, symbol: 'N', name: 'Nitrogen', mass: 14, row: 2, col: 15},
+            {number: 8, symbol: 'O', name: 'Oxygen', mass: 16, row: 2, col: 16},
+            {number: 9, symbol: 'F', name: 'Fluorine', mass: 19, row: 2, col: 17},
+            {number: 10, symbol: 'Ne', name: 'Neon', mass: 20, row: 2, col: 18},
+            {number: 11, symbol: 'Na', name: 'Sodium', mass: 23, row: 3, col: 1},
+            {number: 12, symbol: 'Mg', name: 'Magnesium', mass: 24, row: 3, col: 2},
+            {number: 13, symbol: 'Al', name: 'Aluminum', mass: 27, row: 3, col: 13},
+            {number: 14, symbol: 'Si', name: 'Silicon', mass: 28, row: 3, col: 14},
+            {number: 15, symbol: 'P', name: 'Phosphorus', mass: 31, row: 3, col: 15},
+            {number: 16, symbol: 'S', name: 'Sulfur', mass: 32, row: 3, col: 16},
+            {number: 17, symbol: 'Cl', name: 'Chlorine', mass: 35, row: 3, col: 17},
+            {number: 18, symbol: 'Ar', name: 'Argon', mass: 40, row: 3, col: 18},
+            {number: 19, symbol: 'K', name: 'Potassium', mass: 39, row: 4, col: 1},
+            {number: 20, symbol: 'Ca', name: 'Calcium', mass: 40, row: 4, col: 2}
+        ];
+
+        function createPeriodicTable() {
+            const grid = document.getElementById('periodic-grid');
+            const usedElements = ['H', 'C', 'N', 'O', 'Na', 'Mg', 'Al', 'Cl']; // Elements used in simulation
+            
+            // Create 4 rows × 18 columns grid
+            for (let row = 1; row <= 4; row++) {
+                for (let col = 1; col <= 18; col++) {
+                    const element = elements.find(el => el.row === row && el.col === col);
+                    const div = document.createElement('div');
+                    
+                    if (element) {
+                        div.className = usedElements.includes(element.symbol) ? 'element used' : 'element';
+                        div.innerHTML = `
+                            <div class="element-number">${element.number}</div>
+                            <div class="element-symbol">${element.symbol}</div>
+                            <div class="element-name">${element.name}</div>
+                            <div class="element-mass">${element.mass}</div>
+                        `;
+                    } else {
+                        div.className = 'element empty';
+                    }
+                    
+                    grid.appendChild(div);
+                }
+            }
+        }
+
+        function newProblem() {
+            const isotopeNames = Object.keys(isotopes);
+            currentIsotope = isotopeNames[Math.floor(Math.random() * isotopeNames.length)];
+            const answers = isotopes[currentIsotope];
+            
+            // Reset all dropdowns and inputs
+            document.getElementById('name').value = '';
+            document.getElementById('atomic-number').value = '';
+            document.getElementById('mass-number').value = '';
+            document.getElementById('neutrons').value = '';
+            document.getElementById('electrons').value = '';
+            document.getElementById('charge').value = '';
+            document.getElementById('symbol-mass').value = '';
+            document.getElementById('symbol-atomic').value = '';
+            document.getElementById('symbol-charge').value = '';
+            document.getElementById('element-text').textContent = '?';
+            document.getElementById('feedback').innerHTML = '';
+            
+            // Disable all fields initially
+            const fields = ['name', 'atomic-number', 'mass-number', 'neutrons', 'electrons', 'charge'];
+            const symbolFields = ['symbol-mass', 'symbol-atomic', 'symbol-charge'];
+            
+            fields.forEach(field => {
+                document.getElementById(field).disabled = false;
+                document.getElementById(field).style.backgroundColor = '';
+            });
+            
+            symbolFields.forEach(field => {
+                document.getElementById(field).disabled = false;
+                document.getElementById(field).style.backgroundColor = '';
+            });
+            
+            attempts = 0;
+            
+            // Random scenarios
+            const scenarios = [
+                // Scenario 1: Symbol with complete notation given, fill rest
+                () => {
+                    document.getElementById('element-text').textContent = answers.symbol;
+                    document.getElementById('symbol-mass').value = answers.mass;
+                    document.getElementById('symbol-atomic').value = answers.atomic;
+                    document.getElementById('symbol-charge').value = answers.charge;
+                    document.getElementById('symbol-mass').disabled = true;
+                    document.getElementById('symbol-atomic').disabled = true;
+                    document.getElementById('symbol-charge').disabled = true;
+                    document.getElementById('symbol-mass').style.backgroundColor = '#e8f5e8';
+                    document.getElementById('symbol-atomic').style.backgroundColor = '#e8f5e8';
+                    document.getElementById('symbol-charge').style.backgroundColor = '#e8f5e8';
+                },
+                
+                // Scenario 2: Atomic number, mass number, and electrons given
+                () => {
+                    document.getElementById('atomic-number').value = answers.atomic;
+                    document.getElementById('mass-number').value = answers.mass;
+                    document.getElementById('electrons').value = answers.electrons;
+                    document.getElementById('atomic-number').disabled = true;
+                    document.getElementById('mass-number').disabled = true;
+                    document.getElementById('electrons').disabled = true;
+                    document.getElementById('atomic-number').style.backgroundColor = '#e8f5e8';
+                    document.getElementById('mass-number').style.backgroundColor = '#e8f5e8';
+                    document.getElementById('electrons').style.backgroundColor = '#e8f5e8';
+                    
+                    document.getElementById('symbol-mass').value = answers.mass;
+                    document.getElementById('symbol-atomic').value = answers.atomic;
+                    document.getElementById('symbol-charge').value = answers.charge;
+                    document.getElementById('symbol-mass').disabled = true;
+                    document.getElementById('symbol-atomic').disabled = true;
+                    document.getElementById('symbol-charge').disabled = true;
+                    document.getElementById('symbol-mass').style.backgroundColor = '#e8f5e8';
+                    document.getElementById('symbol-atomic').style.backgroundColor = '#e8f5e8';
+                    document.getElementById('symbol-charge').style.backgroundColor = '#e8f5e8';
+                    
+                    // Also provide charge in dropdown
+                    document.getElementById('charge').value = answers.charge;
+                    document.getElementById('charge').disabled = true;
+                    document.getElementById('charge').style.backgroundColor = '#e8f5e8';
+                },
+                
+                // Scenario 3: Name and charge given (for ions), or name and electrons (for neutral)
+                () => {
+                    document.getElementById('name').value = currentIsotope;
+                    document.getElementById('name').disabled = true;
+                    document.getElementById('name').style.backgroundColor = '#e8f5e8';
+                    
+                    // Always give charge in both places
+                    document.getElementById('charge').value = answers.charge;
+                    document.getElementById('charge').disabled = true;
+                    document.getElementById('charge').style.backgroundColor = '#e8f5e8';
+                    
+                    document.getElementById('symbol-charge').value = answers.charge;
+                    document.getElementById('symbol-charge').disabled = true;
+                    document.getElementById('symbol-charge').style.backgroundColor = '#e8f5e8';
+                    
+                    if (answers.charge === 0) {
+                        // For neutral atoms, also give electrons
+                        document.getElementById('electrons').value = answers.electrons;
+                        document.getElementById('electrons').disabled = true;
+                        document.getElementById('electrons').style.backgroundColor = '#e8f5e8';
+                    }
+                },
+                
+                // Scenario 4: Charge given in symbol box only
+                () => {
+                    document.getElementById('symbol-charge').value = answers.charge;
+                    document.getElementById('symbol-charge').disabled = true;
+                    document.getElementById('symbol-charge').style.backgroundColor = '#e8f5e8';
+                },
+                
+                // Scenario 5: All fields empty (original)
+                () => {
+                    document.getElementById('feedback').innerHTML = `<div class="feedback">Identify all properties of: <strong>${currentIsotope}</strong></div>`;
+                }
+            ];
+            
+            // Randomly select a scenario
+            const selectedScenario = scenarios[Math.floor(Math.random() * scenarios.length)];
+            selectedScenario();
+            
+            // Set appropriate feedback message
+            if (document.getElementById('feedback').innerHTML === '') {
+                document.getElementById('feedback').innerHTML = '<div class="feedback">Fill in the missing information</div>';
+            }
+        }
+
+        function checkAnswers() {
+            const answers = isotopes[currentIsotope];
+            let correct = 0;
+            let total = 0;
+            
+            // Check dropdown answers (only count enabled fields)
+            if (!document.getElementById('name').disabled) {
+                total++;
+                if (document.getElementById('name').value === currentIsotope) correct++;
+            }
+            if (!document.getElementById('atomic-number').disabled) {
+                total++;
+                if (document.getElementById('atomic-number').value == answers.atomic) correct++;
+            }
+            if (!document.getElementById('mass-number').disabled) {
+                total++;
+                if (document.getElementById('mass-number').value == answers.mass) correct++;
+            }
+            if (!document.getElementById('neutrons').disabled) {
+                total++;
+                if (document.getElementById('neutrons').value == answers.neutrons) correct++;
+            }
+            if (!document.getElementById('electrons').disabled) {
+                total++;
+                if (document.getElementById('electrons').value == answers.electrons) correct++;
+            }
+            if (!document.getElementById('charge').disabled) {
+                total++;
+                if (document.getElementById('charge').value == answers.charge) correct++;
+            }
+            
+            // Check symbol notation (only count enabled fields)
+            const symbolMass = document.getElementById('symbol-mass').value;
+            const symbolAtomic = document.getElementById('symbol-atomic').value;
+            const symbolCharge = document.getElementById('symbol-charge').value;
+            
+            let symbolCorrect = true;
+            let symbolFieldsEnabled = 0;
+            
+            if (!document.getElementById('symbol-mass').disabled) {
+                symbolFieldsEnabled++;
+                if (symbolMass != answers.mass) symbolCorrect = false;
+            }
+            if (!document.getElementById('symbol-atomic').disabled) {
+                symbolFieldsEnabled++;
+                if (symbolAtomic != answers.atomic) symbolCorrect = false;
+            }
+            if (!document.getElementById('symbol-charge').disabled) {
+                symbolFieldsEnabled++;
+                if (symbolCharge != answers.charge) {
+                    symbolCorrect = false;
+                }
+            }
+            
+            if (symbolFieldsEnabled > 0) {
+                total++;
+                if (symbolCorrect) {
+                    correct++;
+                    document.getElementById('element-text').textContent = answers.symbol;
+                }
+            }
+            
+            attempts++;
+            
+            if (correct === total && total > 0) {
+                streakCounter++;
+                document.getElementById('streak-counter').textContent = streakCounter;
+                
+                if (streakCounter === 10) {
+                    document.getElementById('feedback').innerHTML = 
+                        '<div class="feedback perfect">Perfect! "Practice does not make perfect. Perfect practice makes perfect!!"</div>';
+                    streakCounter = 0;
+                    document.getElementById('streak-counter').textContent = streakCounter;
+                } else {
+                    document.getElementById('feedback').innerHTML = 
+                        '<div class="feedback correct">Perfect! All answers correct!</div>';
+                }
+            } else {
+                if (attempts === 1) {
+                    streakCounter = 0;
+                    document.getElementById('streak-counter').textContent = streakCounter;
+                }
+                document.getElementById('feedback').innerHTML = 
+                    `<div class="feedback incorrect">Score: ${correct}/${total} correct. Try again!</div>`;
+            }
+        }
+
+        // Initialize with first problem
+        createPeriodicTable();
+        newProblem();
+    </script>
+</body>
+</html>
